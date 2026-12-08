@@ -7,10 +7,10 @@ namespace App\Sleep\Infrastructure;
 use App\Sleep\Domain\Sleep;
 use App\Sleep\Domain\SleepId;
 use App\Sleep\Domain\SleepRepository;
+use App\Sleep\Domain\SleepStatus;
 use App\Sleep\Infrastructure\Persistence\SleepMapper;
 use App\Sleep\Infrastructure\Persistence\SleepRecord;
 use Doctrine\ORM\EntityManagerInterface;
-use LogicException;
 use Symfony\Component\Uid\Uuid;
 
 final class PostgresSleepRepository implements SleepRepository
@@ -55,6 +55,7 @@ final class PostgresSleepRepository implements SleepRepository
 
     public function hasOpenSleep(): bool
     {
-        throw new LogicException('Not built yet.');
+        return $this->entityManager->getRepository(SleepRecord::class)
+            ->count(['status' => SleepMapper::statusToColumn(SleepStatus::Open)]) > 0;
     }
 }

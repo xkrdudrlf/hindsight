@@ -101,4 +101,36 @@ trait SleepRepositoryContract
             null,
         ];
     }
+
+    // Slice 2, step 5. hasOpenSleep() is true only while a sleep is open: false with no sleeps, or when all are completed or abandoned.
+    /** @param list<SleepStatus> $statuses */
+    #[DataProvider('storedSleepsAndWhetherOneIsOpen')]
+    public function test_has_open_sleep_is_true_only_while_a_sleep_is_open(array $statuses, bool $expected): void
+    {
+        $repository = $this->repository();
+        $bedtime = new DateTimeImmutable('2026-12-01 23:30:00+09:00');
+
+        foreach ($statuses as $status) {
+            $sleep = Sleep::start($repository->nextIdentity(), $bedtime);
+            match ($status) {
+                SleepStatus::Open => null,
+                SleepStatus::Completed => $sleep->complete($bedtime->modify('+7 hours')),
+                SleepStatus::Abandoned => $sleep->abandon(),
+            };
+            $repository->save($sleep);
+            $bedtime = $bedtime->modify('+1 day');
+        }
+        $this->forgetLoadedState();
+
+        self::assertSame($expected, $repository->hasOpenSleep());
+    }
+
+    /** @return iterable<string, array{list<SleepStatus>, bool}> */
+    public static function storedSleepsAndWhetherOneIsOpen(): iterable
+    {
+        yield 'no sleeps' => [[], false];
+        yield 'one open sleep' => [[SleepStatus::Open], true];
+        yield 'only completed and abandoned sleeps' => [[SleepStatus::Completed, SleepStatus::Abandoned], false];
+        yield 'an open sleep after completed and abandoned ones' => [[SleepStatus::Completed, SleepStatus::Abandoned, SleepStatus::Open], true];
+    }
 }

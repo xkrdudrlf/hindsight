@@ -49,7 +49,7 @@ final class SleepMapper
 
     // Spelled out rather than taken from case names, so renaming a case in the
     // domain cannot silently change what is stored.
-    private static function statusToColumn(SleepStatus $status): string
+    public static function statusToColumn(SleepStatus $status): string
     {
         return match ($status) {
             SleepStatus::Open => 'open',
