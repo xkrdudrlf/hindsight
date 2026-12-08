@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Tests\Sleep\Infrastructure;
 
 use App\Sleep\Domain\Sleep;
+use App\Sleep\Domain\SleepId;
 use App\Sleep\Domain\SleepRepository;
 use App\Sleep\Domain\SleepStatus;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 // The behaviour every SleepRepository must have, written once and run against each
 // implementation. A trait rather than an abstract class, because the PostgreSQL test
@@ -45,5 +47,19 @@ trait SleepRepositoryContract
         self::assertEquals(new DateTimeImmutable('2026-12-06 23:30:00+09:00'), $loaded->bedtime());
         self::assertEquals(new DateTimeImmutable('2026-12-07 07:00:00+09:00'), $loaded->wakeUp());
         self::assertSame(SleepStatus::Completed, $loaded->status());
+    }
+
+    // Slice 2, step 5. byId for an unknown id gives null, whether or not the id looks like one this repository hands out.
+    #[DataProvider('unknownIds')]
+    public function test_by_id_for_an_unknown_id_gives_null(string $unknownId): void
+    {
+        self::assertNull($this->repository()->byId(new SleepId($unknownId)));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function unknownIds(): iterable
+    {
+        yield 'well-formed uuid' => ['0193a8c0-0000-7000-8000-000000000000'];
+        yield 'malformed id' => ['no-such-sleep'];
     }
 }

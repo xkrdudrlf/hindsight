@@ -35,6 +35,12 @@ final class PostgresSleepRepository implements SleepRepository
 
     public function byId(SleepId $id): ?Sleep
     {
+        // The id column is a uuid, and PostgreSQL rejects anything else with an error.
+        // An id that cannot be a uuid cannot be stored here, so it is simply not found.
+        if (!Uuid::isValid($id->value)) {
+            return null;
+        }
+
         $record = $this->entityManager->find(SleepRecord::class, $id->value);
 
         return $record === null ? null : $this->mapper->toSleep($record);
