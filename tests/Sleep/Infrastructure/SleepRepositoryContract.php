@@ -8,6 +8,7 @@ use App\Sleep\Domain\Sleep;
 use App\Sleep\Domain\SleepId;
 use App\Sleep\Domain\SleepRepository;
 use App\Sleep\Domain\SleepStatus;
+use Closure;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -61,5 +62,43 @@ trait SleepRepositoryContract
     {
         yield 'well-formed uuid' => ['0193a8c0-0000-7000-8000-000000000000'];
         yield 'malformed id' => ['no-such-sleep'];
+    }
+
+    // Slice 2, step 5. Saving a loaded sleep again after a change updates it, without adding a second one.
+    #[DataProvider('changesToASavedSleep')]
+    public function test_saving_a_sleep_again_after_a_change_updates_it(
+        Closure $change,
+        SleepStatus $expectedStatus,
+        ?DateTimeImmutable $expectedWakeUp,
+    ): void {
+        $repository = $this->repository();
+        $id = $repository->nextIdentity();
+        $repository->save(Sleep::start($id, new DateTimeImmutable('2026-12-06 23:30:00+09:00')));
+        $this->forgetLoadedState();
+
+        $sleep = $repository->byId($id);
+        $change($sleep);
+        $repository->save($sleep);
+        $this->forgetLoadedState();
+        $loaded = $repository->byId($id);
+
+        self::assertSame($expectedStatus, $loaded->status());
+        self::assertEquals($expectedWakeUp, $loaded->wakeUp());
+        self::assertEquals(new DateTimeImmutable('2026-12-06 23:30:00+09:00'), $loaded->bedtime());
+    }
+
+    /** @return iterable<string, array{Closure(Sleep): void, SleepStatus, ?DateTimeImmutable}> */
+    public static function changesToASavedSleep(): iterable
+    {
+        yield 'completed' => [
+            static fn (Sleep $sleep) => $sleep->complete(new DateTimeImmutable('2026-12-07 07:00:00+09:00')),
+            SleepStatus::Completed,
+            new DateTimeImmutable('2026-12-07 07:00:00+09:00'),
+        ];
+        yield 'abandoned' => [
+            static fn (Sleep $sleep) => $sleep->abandon(),
+            SleepStatus::Abandoned,
+            null,
+        ];
     }
 }

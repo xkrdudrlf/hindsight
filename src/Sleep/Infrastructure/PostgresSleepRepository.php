@@ -29,7 +29,14 @@ final class PostgresSleepRepository implements SleepRepository
 
     public function save(Sleep $sleep): void
     {
-        $this->entityManager->persist($this->mapper->toRecord($sleep));
+        $record = $this->entityManager->find(SleepRecord::class, $sleep->id()->value);
+
+        if ($record === null) {
+            $this->entityManager->persist($this->mapper->toRecord($sleep));
+        } else {
+            $this->mapper->updateRecord($record, $sleep);
+        }
+
         $this->entityManager->flush();
     }
 

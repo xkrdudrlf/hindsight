@@ -24,6 +24,14 @@ final class SleepMapper
         );
     }
 
+    // Copies the sleep's current state onto a record that is already stored.
+    public function updateRecord(SleepRecord $record, Sleep $sleep): void
+    {
+        $record->bedtime = self::utc($sleep->bedtime());
+        $record->status = self::statusToColumn($sleep->status());
+        $record->wakeUp = $sleep->wakeUp() === null ? null : self::utc($sleep->wakeUp());
+    }
+
     public function toSleep(SleepRecord $record): Sleep
     {
         return Sleep::reconstitute(
