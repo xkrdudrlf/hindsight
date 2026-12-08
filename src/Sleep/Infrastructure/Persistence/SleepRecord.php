@@ -15,9 +15,11 @@ use Doctrine\ORM\Mapping as ORM;
 // The partial index is created by hand in the migration. It is declared here only so that
 // schema diffs do not try to drop it. The predicate must match how PostgreSQL stores it
 // (pg_get_expr), or Doctrine sees a difference and recreates the index.
-#[ORM\UniqueConstraint(name: 'sleep_one_open', columns: ['status'], options: ['where' => "((status)::text = 'open'::text)"])]
+#[ORM\UniqueConstraint(name: self::ONE_OPEN_SLEEP_INDEX, columns: ['status'], options: ['where' => "((status)::text = 'open'::text)"])]
 class SleepRecord
 {
+    public const string ONE_OPEN_SLEEP_INDEX = 'sleep_one_open';
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: Types::GUID)]

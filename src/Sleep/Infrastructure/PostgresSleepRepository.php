@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Sleep\Infrastructure;
 
+use App\Sleep\Application\AnotherSleepIsOpen;
 use App\Sleep\Domain\Sleep;
 use App\Sleep\Domain\SleepId;
 use App\Sleep\Domain\SleepRepository;
 use App\Sleep\Domain\SleepStatus;
 use App\Sleep\Infrastructure\Persistence\SleepMapper;
 use App\Sleep\Infrastructure\Persistence\SleepRecord;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -37,7 +39,17 @@ final class PostgresSleepRepository implements SleepRepository
             $this->mapper->updateRecord($record, $sleep);
         }
 
-        $this->entityManager->flush();
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            // Rule 1 backed by the database: the StartSleep handler checks first, but two
+            // simultaneous requests can both pass that check. The index stops the second.
+            if (str_contains($e->getMessage(), SleepRecord::ONE_OPEN_SLEEP_INDEX)) {
+                throw new AnotherSleepIsOpen(previous: $e);
+            }
+
+            throw $e;
+        }
     }
 
     public function byId(SleepId $id): ?Sleep
