@@ -15,6 +15,16 @@ final class PostgresSleepRepositoryTest extends DatabaseTestCase
 
     protected function repository(): SleepRepository
     {
-        return new PostgresSleepRepository(self::getContainer()->get(EntityManagerInterface::class));
+        return new PostgresSleepRepository($this->entityManager());
+    }
+
+    protected function forgetLoadedState(): void
+    {
+        $this->entityManager()->clear();
+    }
+
+    private function entityManager(): EntityManagerInterface
+    {
+        return self::getContainer()->get(EntityManagerInterface::class);
     }
 }

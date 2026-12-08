@@ -7,14 +7,19 @@ namespace App\Sleep\Infrastructure;
 use App\Sleep\Domain\Sleep;
 use App\Sleep\Domain\SleepId;
 use App\Sleep\Domain\SleepRepository;
+use App\Sleep\Infrastructure\Persistence\SleepMapper;
+use App\Sleep\Infrastructure\Persistence\SleepRecord;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Symfony\Component\Uid\Uuid;
 
 final class PostgresSleepRepository implements SleepRepository
 {
+    private readonly SleepMapper $mapper;
+
     public function __construct(private readonly EntityManagerInterface $entityManager)
     {
+        $this->mapper = new SleepMapper();
     }
 
     public function nextIdentity(): SleepId
@@ -24,12 +29,15 @@ final class PostgresSleepRepository implements SleepRepository
 
     public function save(Sleep $sleep): void
     {
-        throw new LogicException('Not built yet.');
+        $this->entityManager->persist($this->mapper->toRecord($sleep));
+        $this->entityManager->flush();
     }
 
     public function byId(SleepId $id): ?Sleep
     {
-        throw new LogicException('Not built yet.');
+        $record = $this->entityManager->find(SleepRecord::class, $id->value);
+
+        return $record === null ? null : $this->mapper->toSleep($record);
     }
 
     public function hasOpenSleep(): bool

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Sleep\Infrastructure;
 
+use App\Sleep\Domain\Sleep;
 use App\Sleep\Domain\SleepRepository;
+use App\Sleep\Domain\SleepStatus;
+use DateTimeImmutable;
 
 // The behaviour every SleepRepository must have, written once and run against each
 // implementation. A trait rather than an abstract class, because the PostgreSQL test
@@ -13,11 +16,34 @@ trait SleepRepositoryContract
 {
     abstract protected function repository(): SleepRepository;
 
+    // Makes the next load come from storage rather than from anything the
+    // implementation still holds in memory (Doctrine's identity map, for example).
+    abstract protected function forgetLoadedState(): void;
+
     // Slice 2, step 5. nextIdentity() gives a different id each time.
     public function test_next_identity_gives_a_different_id_each_time(): void
     {
         $repository = $this->repository();
 
         self::assertNotEquals($repository->nextIdentity(), $repository->nextIdentity());
+    }
+
+    // Slice 2, step 5. A saved sleep comes back with the same id, bedtime, wake-up and status.
+    public function test_a_saved_sleep_comes_back_with_the_same_id_bedtime_wake_up_and_status(): void
+    {
+        $repository = $this->repository();
+        $id = $repository->nextIdentity();
+        $sleep = Sleep::start($id, new DateTimeImmutable('2026-12-06 23:30:00+09:00'));
+        $sleep->complete(new DateTimeImmutable('2026-12-07 07:00:00+09:00'));
+
+        $repository->save($sleep);
+        $this->forgetLoadedState();
+        $loaded = $repository->byId($id);
+
+        self::assertNotNull($loaded);
+        self::assertEquals($id, $loaded->id());
+        self::assertEquals(new DateTimeImmutable('2026-12-06 23:30:00+09:00'), $loaded->bedtime());
+        self::assertEquals(new DateTimeImmutable('2026-12-07 07:00:00+09:00'), $loaded->wakeUp());
+        self::assertSame(SleepStatus::Completed, $loaded->status());
     }
 }

@@ -16,4 +16,9 @@ final class InMemorySleepRepositoryTest extends TestCase
     {
         return new InMemorySleepRepository();
     }
+
+    protected function forgetLoadedState(): void
+    {
+        // Nothing to forget: it already hands out copies.
+    }
 }
