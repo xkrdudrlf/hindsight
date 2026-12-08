@@ -15,9 +15,12 @@ doctrine:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: true
         mappings:
-            App:
-                dir: '%kernel.project_dir%/src/Entity'
-                prefix: 'App\Entity'
+            # Only persistence records are mapped. Domain classes are never seen by Doctrine.
+            Sleep:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Sleep/Infrastructure/Persistence'
+                prefix: 'App\Sleep\Infrastructure\Persistence'
 
 when@test:
     doctrine:
