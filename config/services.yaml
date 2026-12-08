@@ -18,6 +18,18 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+        exclude:
+            # Test double; the handler tests build it themselves.
+            - '../src/Sleep/Infrastructure/InMemorySleepRepository.php'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Sleep
+    App\Sleep\Domain\SleepRepository: '@App\Sleep\Infrastructure\PostgresSleepRepository'
+
+    # Commands are called on their handlers directly (no command bus yet), so the
+    # handlers are public: nothing injects them yet, and private unused services are removed.
+    App\Sleep\Application\:
+        resource: '../src/Sleep/Application/*Handler.php'
+        public: true
