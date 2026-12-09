@@ -27,9 +27,3 @@ services:
 
     # Sleep
     App\Sleep\Domain\SleepRepository: '@App\Sleep\Infrastructure\PostgresSleepRepository'
-
-    # Commands are called on their handlers directly (no command bus yet), so the
-    # handlers are public: nothing injects them yet, and private unused services are removed.
-    App\Sleep\Application\:
-        resource: '../src/Sleep/Application/*Handler.php'
-        public: true
