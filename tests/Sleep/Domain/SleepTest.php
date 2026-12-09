@@ -139,6 +139,22 @@ final class SleepTest extends TestCase
         self::assertSame([], $sleep->recordedEvents());
     }
 
+    // Slice 3, step 1. pullRecordedEvents() hands over the recorded events and empties them, so they can never be published twice.
+    public function test_pulling_recorded_events_returns_them_once_and_then_nothing(): void
+    {
+        $id = new SleepId('sleep-1');
+        $bedtime = new DateTimeImmutable('2026-12-06 23:30');
+        $sleep = Sleep::start($id, $bedtime);
+        $sleep->abandon();
+
+        self::assertEquals(
+            [new SleepStarted($id, $bedtime), new SleepAbandoned($id, $bedtime)],
+            $sleep->pullRecordedEvents(),
+        );
+        self::assertSame([], $sleep->pullRecordedEvents());
+        self::assertSame([], $sleep->recordedEvents());
+    }
+
     /** @return iterable<string, array{SleepStatus, ?DateTimeImmutable}> */
     public static function storedSleeps(): iterable
     {

@@ -69,6 +69,17 @@ final class Sleep
         return $this->recordedEvents;
     }
 
+    // Hands the recorded events over and forgets them, so the same event can never
+    // be published twice.
+    /** @return list<object> */
+    public function pullRecordedEvents(): array
+    {
+        $events = $this->recordedEvents;
+        $this->recordedEvents = [];
+
+        return $events;
+    }
+
     public function durationInMinutes(): ?int
     {
         if ($this->wakeUp === null) {
