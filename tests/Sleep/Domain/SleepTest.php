@@ -121,6 +121,32 @@ final class SleepTest extends TestCase
         self::assertEquals($expectedEvents, $sleep->recordedEvents());
     }
 
+    // Slice 2, step 2. Reconstituting a stored sleep restores any of the three states and records no events.
+    #[DataProvider('storedSleeps')]
+    public function test_reconstituting_a_sleep_restores_its_state_and_records_no_events(
+        SleepStatus $status,
+        ?DateTimeImmutable $wakeUp,
+    ): void {
+        $id = new SleepId('sleep-1');
+        $bedtime = new DateTimeImmutable('2026-12-06 23:30');
+
+        $sleep = Sleep::reconstitute($id, $bedtime, $status, $wakeUp);
+
+        self::assertEquals($id, $sleep->id());
+        self::assertEquals($bedtime, $sleep->bedtime());
+        self::assertSame($status, $sleep->status());
+        self::assertEquals($wakeUp, $sleep->wakeUp());
+        self::assertSame([], $sleep->recordedEvents());
+    }
+
+    /** @return iterable<string, array{SleepStatus, ?DateTimeImmutable}> */
+    public static function storedSleeps(): iterable
+    {
+        yield 'open' => [SleepStatus::Open, null];
+        yield 'completed' => [SleepStatus::Completed, new DateTimeImmutable('2026-12-07 07:00')];
+        yield 'abandoned' => [SleepStatus::Abandoned, null];
+    }
+
     /** @return iterable<string, array{string}> */
     public static function wakeUpsNotAfterBedtime(): iterable
     {

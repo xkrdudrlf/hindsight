@@ -11,7 +11,11 @@ Hindsight is a personal self-analysis tool, built mainly to practise Domain-Driv
   - `Infrastructure/`: repository implementations, Symfony wiring, persistence.
 - Tests mirror the source: `tests/Sleep/Domain/...`, `tests/Sleep/Application/...`.
 - Test methods are snake_case, starting with `test_` (for example `test_completing_an_already_completed_sleep_is_refused`). Above each test, a one-line comment names its number in the context file and the rule it checks, for example `// Test 3. Rule 2: wake-up must be after bedtime.`
-- Contexts talk to each other through domain events only, never by reaching into another context's classes.
+- Contexts talk to each other through events only, never by reaching into another context's classes. A context that announces facts exposes small plain-data **public events** in `src/<Context>/PublicEvents/`. Another context may import those and nothing else from it. An architecture test checks this.
+
+## UI layer
+
+- The web layer lives in `src/UI/` (controllers), `templates/` (Twig, with Twig components) and `assets/` (Stimulus). It sits on top of the contexts and talks to them only through their commands and queries. Contexts never import `App\UI`. Controllers hold no business rules.
 
 ## Working style
 

@@ -27,6 +27,17 @@ final class Sleep
         return $sleep;
     }
 
+    // Rebuilds a sleep that already exists, for example from storage.
+    // Nothing new happened, so no events are recorded.
+    public static function reconstitute(
+        SleepId $id,
+        DateTimeImmutable $bedtime,
+        SleepStatus $status,
+        ?DateTimeImmutable $wakeUp,
+    ): self {
+        return new self($id, $bedtime, $status, $wakeUp);
+    }
+
     public function complete(DateTimeImmutable $wakeUp): void
     {
         if ($this->status === SleepStatus::Completed) {

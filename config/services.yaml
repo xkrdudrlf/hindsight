@@ -18,6 +18,12 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+        exclude:
+            # Test double; the handler tests build it themselves.
+            - '../src/Sleep/Infrastructure/InMemorySleepRepository.php'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Sleep
+    App\Sleep\Domain\SleepRepository: '@App\Sleep\Infrastructure\PostgresSleepRepository'
