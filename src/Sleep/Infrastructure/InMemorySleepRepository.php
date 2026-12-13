@@ -22,10 +22,14 @@ final class InMemorySleepRepository implements SleepRepository
     }
 
     // Stores and hands out copies, like a database would: a change to a loaded
-    // sleep is not visible here until it is saved.
+    // sleep is not visible here until it is saved. Events waiting to be published
+    // are not stored either, a database row has none, so a loaded sleep never
+    // brings old events back.
     public function save(Sleep $sleep): void
     {
-        $this->sleeps[$sleep->id()->value] = clone $sleep;
+        $copy = clone $sleep;
+        $copy->pullRecordedEvents();
+        $this->sleeps[$sleep->id()->value] = $copy;
     }
 
     public function byId(SleepId $id): ?Sleep
