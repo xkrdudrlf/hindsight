@@ -30,4 +30,15 @@ final class AbandonedSleepsTest extends TestCase
 
         self::assertSame(2, $abandonedSleeps->count());
     }
+
+    // Test 3. Rule 2: noting the same sleep id twice counts it once.
+    public function test_noting_the_same_sleep_id_twice_gives_a_count_of_one(): void
+    {
+        $abandonedSleeps = new AbandonedSleeps();
+
+        $abandonedSleeps->note('0193a8c0-0000-7000-8000-000000000001', new DateTimeImmutable('2026-12-06 23:30'));
+        $abandonedSleeps->note('0193a8c0-0000-7000-8000-000000000001', new DateTimeImmutable('2026-12-06 23:30'));
+
+        self::assertSame(1, $abandonedSleeps->count());
+    }
 }

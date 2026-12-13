@@ -10,12 +10,13 @@ use DateTimeImmutable;
 // It knows only each sleep's id and bedtime, nothing else about Sleep.
 final class AbandonedSleeps
 {
-    /** @var list<array{string, DateTimeImmutable}> */
+    /** @var array<string, DateTimeImmutable> bedtimes, keyed by sleep id */
     private array $noted = [];
 
+    // Events can be delivered twice, so noting the same sleep again changes nothing.
     public function note(string $sleepId, DateTimeImmutable $bedtime): void
     {
-        $this->noted[] = [$sleepId, $bedtime];
+        $this->noted[$sleepId] = $bedtime;
     }
 
     public function count(): int
