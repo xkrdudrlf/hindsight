@@ -8,8 +8,11 @@ use App\Sleep\Domain\SleepRepository;
 
 final readonly class AbandonSleepHandler
 {
-    public function __construct(private SleepRepository $sleeps)
-    {
+    public function __construct(
+        private SleepRepository $sleeps,
+        private SleepEventPublisher $publisher,
+        private PublicEventMapper $mapper = new PublicEventMapper(),
+    ) {
     }
 
     public function __invoke(AbandonSleep $command): void
@@ -22,5 +25,11 @@ final readonly class AbandonSleepHandler
 
         $sleep->abandon();
         $this->sleeps->save($sleep);
+        $this->publisher->publish(
+            ...array_map(
+                $this->mapper->toPublic(...),
+                $sleep->pullRecordedEvents()
+            )
+        );
     }
 }

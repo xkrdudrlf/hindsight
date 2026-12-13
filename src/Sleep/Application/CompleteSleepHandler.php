@@ -8,8 +8,11 @@ use App\Sleep\Domain\SleepRepository;
 
 final readonly class CompleteSleepHandler
 {
-    public function __construct(private SleepRepository $sleeps)
-    {
+    public function __construct(
+        private SleepRepository $sleeps,
+        private SleepEventPublisher $publisher,
+        private PublicEventMapper $mapper = new PublicEventMapper(),
+    ) {
     }
 
     public function __invoke(CompleteSleep $command): void
@@ -22,5 +25,11 @@ final readonly class CompleteSleepHandler
 
         $sleep->complete($command->wakeUp);
         $this->sleeps->save($sleep);
+        $this->publisher->publish(
+            ...array_map(
+                $this->mapper->toPublic(...),
+                $sleep->pullRecordedEvents()
+            )
+        );
     }
 }

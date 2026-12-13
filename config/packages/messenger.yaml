@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../schema.json
+# One bus, for events only. Commands are still called on their handlers directly.
+# No transports: every event is handled synchronously, in the same request.
+messenger:
+    default_bus: event.bus
+    buses:
+        event.bus:
+            default_middleware:
+                enabled: true
+                # Publishing an event that nobody listens to is fine.
+                allow_no_handlers: true
