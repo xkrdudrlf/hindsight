@@ -60,4 +60,24 @@ final class CompleteSleepHandlerTest extends TestCase
             $publisher->published,
         );
     }
+
+    // Slice 3, step 3. CompleteSleep for an abandoned sleep publishes exactly one SleepCompletedEvent.
+    public function test_completing_an_abandoned_sleep_publishes_one_sleep_completed_event(): void
+    {
+        $repository = new InMemorySleepRepository();
+        $id = $repository->nextIdentity();
+        $sleep = Sleep::start($id, new DateTimeImmutable('2026-12-06 23:30:00+09:00'));
+        $sleep->abandon();
+        $repository->save($sleep);
+        $publisher = new FakeSleepEventPublisher();
+        $handler = new CompleteSleepHandler($repository, $publisher);
+        $wakeUp = new DateTimeImmutable('2026-12-07 07:00:00+09:00');
+
+        $handler(new CompleteSleep($id, $wakeUp));
+
+        self::assertEquals(
+            [new SleepCompletedEvent($id->value, '2026-12-06T23:30:00+09:00', '2026-12-07T07:00:00+09:00')],
+            $publisher->published,
+        );
+    }
 }
