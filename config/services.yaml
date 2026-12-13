@@ -27,3 +27,12 @@ services:
 
     # Sleep
     App\Sleep\Domain\SleepRepository: '@App\Sleep\Infrastructure\PostgresSleepRepository'
+    App\Sleep\Application\SleepEventPublisher: '@App\Sleep\Infrastructure\MessengerSleepEventPublisher'
+
+when@test:
+    services:
+        # Throwaway handler on event.bus for MessengerSleepEventPublisherTest.
+        App\Tests\Sleep\Infrastructure\SleepStartedEventCatcher:
+            public: true
+            tags:
+                - { name: messenger.message_handler, bus: event.bus }
