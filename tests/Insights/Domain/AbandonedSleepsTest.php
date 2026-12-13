@@ -19,4 +19,15 @@ final class AbandonedSleepsTest extends TestCase
 
         self::assertSame(1, $abandonedSleeps->count());
     }
+
+    // Test 2. Rule 1: each abandoned sleep noted adds one to the count.
+    public function test_noting_two_different_abandoned_sleeps_gives_a_count_of_two(): void
+    {
+        $abandonedSleeps = new AbandonedSleeps();
+
+        $abandonedSleeps->note('0193a8c0-0000-7000-8000-000000000001', new DateTimeImmutable('2026-12-06 23:30'));
+        $abandonedSleeps->note('0193a8c0-0000-7000-8000-000000000002', new DateTimeImmutable('2026-12-07 23:00'));
+
+        self::assertSame(2, $abandonedSleeps->count());
+    }
 }
