@@ -29,6 +29,9 @@ services:
     App\Sleep\Domain\SleepRepository: '@App\Sleep\Infrastructure\PostgresSleepRepository'
     App\Sleep\Application\SleepEventPublisher: '@App\Sleep\Infrastructure\MessengerSleepEventPublisher'
 
+    # Insights
+    App\Insights\Domain\AbandonedSleepsRepository: '@App\Insights\Infrastructure\InMemoryAbandonedSleepsRepository'
+
 when@test:
     services:
         # Throwaway handler on event.bus for MessengerSleepEventPublisherTest.
