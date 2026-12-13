@@ -21,8 +21,9 @@ Only this, nothing more:
 ## Layout
 
 - `src/Insights/Domain/`: the record of abandoned sleeps and its repository interface (for example `AbandonedSleeps` with `note(...)` and `count()`).
-- `src/Insights/Application/`: the use case that notes an abandoned sleep, and the listener (a Messenger handler on `event.bus`, for example `#[AsMessageHandler(bus: 'event.bus')]`) that receives `App\Sleep\PublicEvents\SleepAbandonedEvent` and calls the use case. The listener translates the public event into Insights' own terms. Insights' domain never uses the Sleep event class.
+- `src/Insights/Application/`: the use case that notes an abandoned sleep. Plain PHP, no Symfony.
 - `src/Insights/Infrastructure/`: an in-memory implementation of the repository.
+- `src/Insights/Infrastructure/Messaging/`: the listener, a Messenger handler on `event.bus` (`#[AsMessageHandler(bus: 'event.bus')]`) that receives `App\Sleep\PublicEvents\SleepAbandonedEvent` and calls the use case. It lives in Infrastructure, not Application, because the Messenger attribute ties it to a specific tool. The listener translates the public event into Insights' own terms. Insights' domain never uses the Sleep event class.
 - Tests mirror this under `tests/Insights/`.
 
 ## Rules

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Insights\Application;
+namespace App\Insights\Infrastructure\Messaging;
 
+use App\Insights\Application\NoteAbandonedSleep;
+use App\Insights\Application\NoteAbandonedSleepHandler;
 use App\Sleep\PublicEvents\SleepAbandonedEvent;
 use DateTimeImmutable;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;

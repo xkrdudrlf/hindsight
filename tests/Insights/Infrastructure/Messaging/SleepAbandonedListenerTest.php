@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Insights\Application;
+namespace App\Tests\Insights\Infrastructure\Messaging;
 
 use App\Insights\Application\NoteAbandonedSleepHandler;
-use App\Insights\Application\SleepAbandonedListener;
 use App\Insights\Infrastructure\InMemoryAbandonedSleepsRepository;
+use App\Insights\Infrastructure\Messaging\SleepAbandonedListener;
 use App\Sleep\PublicEvents\SleepAbandonedEvent;
 use PHPUnit\Framework\TestCase;
 
